@@ -1,63 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<style>
-.pricing {
-width: 300px;
-margin: auto;
-background-color: #fff;
-box-shdow: 0 0 10px #ccc;
-padding: 10px;
-text-align: left;
-}
-
-.title {
-font-size: 22px;
-font-weight: bold;
-}
-
-.price {
-font-size: 18px;
-color: green;
-}
-
-.features {
-list-style: none;
-padding-left: 0;
-}
-
-.features li {
-padding: 4px;
-border-bottom: 1px solid #eee;
-}
-
-.btn {
-background: blue;
-color: white;
-padding: 10px 20px;
-border: none;
-margin-top: 10px;
-}
-
-.btn:hover {
-background: darkblue;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Modern Pricing Component</title>
 </head>
-<body>
+<body class="bg-gray-100 p-6 flex items-center justify-center min-h-screen">
 
-<div class="pricing">
-<h2 class="title">Basic Plan<h2>
-<p class="price">$9.99 /month</p>
+    <div id="pricing-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl">
+        </div>
 
-<ul class="features">
-<li>1 GB Storage</li>
-<li>Basic Support</li>
-<li>All Core Features</li>
-</ul>
+    <script>
+        // 1. Data Structure: Decoupled from logic for easy updates
+        const pricingPlans = [
+            {
+                title: "Basic Plan",
+                price: "9.99",
+                features: ["1 GB Storage", "Basic Support", "All Core Features"],
+                isRecommended: false,
+                cta: "Start Trial"
+            },
+            {
+                title: "Professional",
+                price: "29.99",
+                features: ["10 GB Storage", "Priority Support", "Advanced Analytics", "Custom Themes"],
+                isRecommended: true,
+                cta: "Go Pro"
+            }
+        ];
 
-<button class="btn">Start Trial</button>
-</div>
+        // 2. Component Logic: PricingCard(title, price, features, isRecommended)
+        function createPricingCard({ title, price, features, isRecommended, cta }) {
+            return `
+                <article class="relative flex flex-col p-6 bg-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-2 border-2 ${isRecommended ? 'border-blue-600 scale-105 z-10' : 'border-transparent'}">
+                    
+                    ${isRecommended ? '<span class="absolute top-0 right-6 transform -translate-y-1/2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Recommended</span>' : ''}
 
+                    <header class="mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">${title}</h3>
+                        <div class="mt-4 flex items-baseline">
+                            <span class="text-4xl font-extrabold tracking-tight text-gray-900">$${price}</span>
+                            <span class="ml-1 text-xl font-semibold text-gray-500">/month</span>
+                        </div>
+                    </header>
+
+                    <ul role="list" class="flex-1 space-y-4 mb-8">
+                        ${features.map(feature => `
+                            <li class="flex items-center text-gray-600">
+                                <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                ${feature}
+                            </li>
+                        `).join('')}
+                    </ul>
+
+                    <button 
+                        aria-label="Purchase ${title}"
+                        class="w-full py-3 px-6 rounded-xl font-semibold transition-all duration-200 
+                        ${isRecommended 
+                            ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg' 
+                            : 'bg-gray-100 text-blue-600 hover:bg-blue-50'}"
+                    >
+                        ${cta}
+                    </button>
+                </article>
+            `;
+        }
+
+        // 3. Render: Injecting the cards into the DOM
+        const container = document.getElementById('pricing-container');
+        container.innerHTML = pricingPlans.map(plan => createPricingCard(plan)).join('');
+    </script>
 </body>
 </html>
